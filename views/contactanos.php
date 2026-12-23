@@ -1,4 +1,7 @@
 <?php
+$pageTitle = "Contacto";
+$pageDescription = "Contacta a CatInk para dudas, colaboraciones, publicidad o prensa.";
+$canonical = "https://www.catink.com.mx/contactanos";
 include_once(__DIR__ . "/../layout/header.php");
 include_once(__DIR__ . "/../data/conexion.php");
 

@@ -1,4 +1,7 @@
 <?php
+$pageTitle = "Aviso de Privacidad";
+$pageDescription = "Aviso de privacidad de CatInk: qué datos recabamos, para qué los usamos y cómo ejercer tus derechos.";
+$canonical = "https://www.catink.com.mx/aviso-privacidad";
 include_once(__DIR__ . "/../layout/header.php");
 include_once(__DIR__ . "/../data/conexion.php");
 

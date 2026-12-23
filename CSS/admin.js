@@ -448,9 +448,54 @@
       };
     }
 
+    // Los videos se guardan como <div class="social-embed"> (o <iframe> en notas
+    // viejas), que CKEditor descarta al abrir. Se convierten a su formato propio
+    // para que no se pierdan al guardar.
+    window.embedsParaEditor = function (html) {
+      const doc = new DOMParser().parseFromString(html || '', 'text/html');
+      const poner = (el, url) => {
+        if (!url) return;
+        const fig = doc.createElement('figure');
+        fig.className = 'media';
+        const o = doc.createElement('oembed');
+        o.setAttribute('url', url);
+        fig.appendChild(o);
+        const media = el.closest('figure.media');
+        const p = el.closest('p');
+        if (media) { media.replaceWith(fig); return; }
+        if (p) {
+          p.after(fig);
+          el.remove();
+          if (!p.textContent.trim() && !p.querySelector('img')) p.remove();
+          return;
+        }
+        el.replaceWith(fig);
+      };
+      doc.querySelectorAll('div.social-embed[data-url]').forEach(e => poner(e, e.dataset.url));
+      doc.querySelectorAll('iframe').forEach(e => {
+        const src = e.getAttribute('src') || '';
+        const yt = src.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]+)/);
+        const vm = src.match(/player\.vimeo\.com\/video\/(\d+)/);
+        if (yt) poner(e, 'https://www.youtube.com/watch?v=' + yt[1]);
+        else if (vm) poner(e, 'https://vimeo.com/' + vm[1]);
+      });
+      return doc.body.innerHTML;
+    };
+    if (editorElement.querySelector('.social-embed, iframe')) {
+      editorElement.innerHTML = window.embedsParaEditor(editorElement.innerHTML);
+    }
+
     DecoupledEditor
       .create(editorElement, {
         extraPlugins: [ServerUploadAdapterPlugin],
+        mediaEmbed: {
+          // Sitios que la web sí muestra pero CKEditor no reconoce de fábrica
+          extraProviders: [
+            { name: 'tiktok', url: /^(?:[\w-]+\.)?tiktok\.com\/.+/ },
+            { name: 'x', url: /^(?:mobile\.)?x\.com\/.+/ },
+            { name: 'facebookGeneral', url: /^(?:[\w-]+\.)?facebook\.com\/.+/ }
+          ]
+        },
         placeholder: 'Comienza a escribir tu nota aquí...',
         language: 'es',
         toolbar: {

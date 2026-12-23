@@ -49,6 +49,16 @@ RewriteEngine On
 #RewriteCond %{HTTP_HOST} !^www\.catink\.com\.mx$ [NC]
 #RewriteRule ^(.*)$ https://www.catink.com.mx/$1 [R=301,L]
 
+# Una sola versión del sitio: catink.com.mx -> www.catink.com.mx
+# Solo GET/HEAD (no romper formularios) y sin tocar cron ni validación SSL.
+RewriteCond %{HTTP_HOST} ^catink\.com\.mx$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{REQUEST_URI} !^/views/email/
+RewriteCond %{REQUEST_URI} !^/sw\.js$
+RewriteCond %{THE_REQUEST} ^[A-Z]+\s(/\S*)
+RewriteRule ^ https://www.catink.com.mx%1 [R=301,L,NE,QSD]
+
 # Eliminar doble slash
 RewriteCond %{REQUEST_URI} ^(.*)//+(.*)$
 RewriteRule .* %1/%2 [R=301,L]

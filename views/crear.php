@@ -1999,7 +1999,7 @@ document.getElementById('pvTabs')?.addEventListener('click', e => {
 
     // Contenido, en cuanto el editor esté listo
     (function aplicar() {
-      if (window.editor && typeof window.editor.setData === 'function') window.editor.setData(d.contenido || '');
+      if (window.editor && typeof window.editor.setData === 'function') window.editor.setData(window.embedsParaEditor ? window.embedsParaEditor(d.contenido || '') : (d.contenido || ''));
       else setTimeout(aplicar, 200);
     })();
 

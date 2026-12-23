@@ -266,16 +266,8 @@
   }
 
   function cargarCookies(){
-      // GOOGLE ADSENSE solo si se aceptó
-      if(document.cookie.includes("cookies_decision=aceptadas")){
-          if(!document.getElementById("adsense-script")){
-              var ads = document.createElement('script');
-              ads.id="adsense-script";
-              ads.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js";
-              ads.async=true;
-              document.body.appendChild(ads);
-          }
-      }
+      // AdSense ya se carga una sola vez desde layout/header.php, que además pide
+      // anuncios no personalizados mientras no haya consentimiento.
   }
 </script>
 <script>

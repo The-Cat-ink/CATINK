@@ -1,4 +1,7 @@
 <?php
+$pageTitle = "Términos y Condiciones";
+$pageDescription = "Términos y condiciones de uso de CatInk.";
+$canonical = "https://www.catink.com.mx/terminos-condiciones";
 include_once(__DIR__ . "/../layout/header.php");
 include_once(__DIR__ . "/../data/conexion.php");
 

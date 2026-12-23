@@ -4,6 +4,7 @@ include("./../controllers/aclcontroller.php");
 proteger('categorias','editar');
 include("./../data/conexion.php");
 require_once("./../views/helpers/activity_log.php");
+require_once("./../views/helpers/cachehelper.php"); // faltaba: delete_cache() daba error 500 al guardar
 require_once("./../views/helpers/iconos_categorias.php");
 header('Content-Type: application/json');
 

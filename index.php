@@ -155,6 +155,26 @@ foreach ($noticiasGlobales as $n) {
     }
 }
 
+// Si la nota marcada ya no está entre las 50 más recientes, se busca aparte
+foreach (['peliculas' => 'estrenosPelis', 'videojuegos' => 'estrenosJuegos', 'anime' => 'estrenosAnime'] as $secEstreno => $varEstreno) {
+    if ($$varEstreno) continue;
+    $stmtEst = $con->prepare("
+        SELECT n.id, n.slug, n.titulo, n.descripcion, n.crop1, n.crop2, n.crop3, n.crop4, n.fecha_publicacion AS fecha,
+               n.likes, n.vistas, n.tipo_publicacion, n.calificacion, u.nombre AS nombre_u,
+               (SELECT GROUP_CONCAT(c2.nombre ORDER BY nc2.orden ASC SEPARATOR ',') FROM noticia_categoria nc2 JOIN categorias c2 ON nc2.categoria_id = c2.id_c WHERE nc2.noticia_id = n.id) AS categorias,
+               n.es_estreno, n.seccion_estreno
+        FROM noticias n
+        LEFT JOIN usuarios u ON n.autor = u.id_u
+        WHERE n.eliminado_en IS NULL AND n.fecha_publicacion <= NOW()
+          AND n.es_estreno = 1 AND n.seccion_estreno = ?
+        ORDER BY n.fecha_publicacion DESC
+        LIMIT 1
+    ");
+    $stmtEst->bind_param("s", $secEstreno);
+    $stmtEst->execute();
+    $$varEstreno = $stmtEst->get_result()->fetch_assoc() ?: null;
+}
+
 // 6. Lo que más esperamos (Curados manualmente por el administrador)
 $esperamos = [];
 $stmtEsp = $con->prepare("

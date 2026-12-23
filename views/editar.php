@@ -930,7 +930,7 @@ textarea.cn-input { resize: vertical; min-height: 80px; }
 
             <div class="document-editor__toolbar"></div>
             <div class="document-editor__editable-container">
-              <div id="editor" class="editor-content"><?= preg_replace('/<img(?![^>]*\bloading=)\s/i', '<img loading="lazy" ', $noticia['contenido']) ?></div>
+              <div id="editor" class="editor-content"><?= preg_replace('/<img(?![^>]*\bloading=)\s/i', '<img loading="lazy" ', $noticia['contenido']) ?? $noticia['contenido'] ?></div>
             </div>
           </div>
         </div>

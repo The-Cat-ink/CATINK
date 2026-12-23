@@ -45,6 +45,10 @@ if (!empty($timezone)) {
     date_default_timezone_set($timezone);
 }
 
+// Notas con imágenes incrustadas (varios MB) rebasan el límite por defecto y las
+// funciones preg_* devuelven null: la nota salía vacía en la web y en el editor.
+ini_set('pcre.backtrack_limit', '50000000');
+
 // Ocultar errores en producción
 if (env('APP_ENV', 'production') === 'production') {
     error_reporting(0);

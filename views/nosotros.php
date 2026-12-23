@@ -1,4 +1,7 @@
 <?php
+$pageTitle = "Quiénes somos";
+$pageDescription = "Conoce a CatInk: quiénes somos, nuestra misión y el equipo detrás de las noticias de anime, cine, videojuegos y cultura pop.";
+$canonical = "https://www.catink.com.mx/sobre-nosotros";
 include_once(__DIR__ . "/../layout/header.php");
 include_once(__DIR__ . "/../data/conexion.php");
 
