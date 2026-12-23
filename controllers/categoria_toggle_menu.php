@@ -5,6 +5,7 @@
 include(__DIR__ . "/aclcontroller.php");
 proteger('categorias', 'editar');
 include(__DIR__ . "/../data/conexion.php");
+require_once(__DIR__ . "/../views/helpers/cachehelper.php");
 require_once(__DIR__ . "/../views/helpers/activity_log.php");
 header('Content-Type: application/json');
 

@@ -1,4 +1,7 @@
 <?php
+$pageTitle = "Suscríbete al newsletter";
+$pageDescription = "Recibe las noticias de anime, cine, videojuegos y cultura pop de CatInk en tu correo.";
+$canonical = "https://www.catink.com.mx/suscripcion";
 include_once(__DIR__ . "/../layout/header.php");
 include_once(__DIR__ . "/../data/conexion.php");
 

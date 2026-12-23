@@ -80,13 +80,19 @@ if (!$noticia && isset($_GET['slug'])) {
     }
 }
 
-if (!$noticia) die("Noticia no encontrada");
+if (!$noticia) {
+    // 404 real: antes respondía 200 y Google lo tomaba como página vacía
+    http_response_code(404);
+    header('X-Robots-Tag: noindex');
+    readfile(__DIR__ . '/../404.html');
+    exit;
+}
 
 // Configurar variables SEO dinámicas antes de incluir el header
 $pageTitle = $noticia['titulo'];
 $pageDescription = $noticia['descripcion'];
 $domain = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'];
-$canonical = $domain . newsUrl($noticia['slug'] ?? $noticia['id']);
+$canonical = siteUrl() . newsUrlFromRow($noticia);
 $ogImage = $domain . imageUrl($noticia['crop1'] ?? $noticia['crop2'] ?? $noticia['crop3'] ?? 'img/catink-og.png');
 
 include("./../layout/header.php");
@@ -522,8 +528,8 @@ $lastEdit = $stmtLastEdit->get_result()->fetch_assoc();
             <div class="post-content">
               <?php
                 $contenido=$noticia['contenido'];
-                $contenido=procesarEmbedsSociales($contenido);
-                $contenido=bloquearEmbeds($contenido);
+                $contenido=procesarEmbedsSociales($contenido) ?? $contenido;
+                $contenido=bloquearEmbeds($contenido) ?? $contenido;
                 // Anuncio a la mitad del contenido: se inserta tras el párrafo
                 // central (dividiendo por </p> para no romper etiquetas).
                 if (!empty($pubMedio)) {

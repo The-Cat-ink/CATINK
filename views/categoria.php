@@ -50,6 +50,8 @@ if ($categoria !== '') {
     $canonical .= "/categoria/" . urlencode($categoria);
 } elseif ($q !== '') {
     $canonical .= "/buscar/" . urlencode($q);
+} else {
+    $canonical .= "/noticias";
 }
 
 if ($pagina > 1) {

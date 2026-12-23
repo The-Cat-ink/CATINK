@@ -1,9 +1,8 @@
 <?php
 require_once(__DIR__ . '/helpers/urlhelper.php');
 header('Content-Type: application/xml; charset=utf-8');
-$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-$host = $_SERVER['HTTP_HOST'] ?? 'www.catink.com.mx';
-$baseUrl = $scheme . '://' . $host . basePath();
+require_once(__DIR__ . '/../data/env.php');
+$baseUrl = siteUrl();
 $urls = [];
 $staticPages = [
     ['loc' => $baseUrl . '/', 'changefreq' => 'hourly', 'priority' => '1.0'],
@@ -22,12 +21,14 @@ require_once(__DIR__ . '/../data/env.php');
 $con = @new mysqli(env('DB_HOST','localhost'), env('DB_USER','root'), env('DB_PASS',''), env('DB_NAME','u780114275_cat_ink'));
 if (!$con->connect_error) {
     $con->set_charset('utf8mb4');
+    // Hora de México: con la hora UTC del servidor se colaban notas programadas
+    $con->query("SET time_zone = '" . date('P') . "'");
     $newsQuery = $con->prepare('SELECT id, slug, fecha_publicacion FROM noticias WHERE eliminado_en IS NULL AND fecha_publicacion <= NOW() ORDER BY fecha_publicacion DESC');
     if ($newsQuery && $newsQuery->execute()) {
         $newsResult = $newsQuery->get_result();
         while ($row = $newsResult->fetch_assoc()) {
             $urls[] = [
-                'loc' => $baseUrl . newsUrlFromRow($row),
+                'loc' => $baseUrl . substr(newsUrlFromRow($row), strlen(basePath())),
                 'lastmod' => date('c', strtotime($row['fecha_publicacion'])),
                 'changefreq' => 'daily',
                 'priority' => '0.8',
@@ -40,7 +41,7 @@ if (!$con->connect_error) {
         $catResult = $catQuery->get_result();
         while ($row = $catResult->fetch_assoc()) {
             $urls[] = [
-                'loc' => $baseUrl . categoryUrl($row['nombre']),
+                'loc' => $baseUrl . substr(categoryUrl($row['nombre']), strlen(basePath())),
                 'changefreq' => 'daily',
                 'priority' => '0.7',
             ];

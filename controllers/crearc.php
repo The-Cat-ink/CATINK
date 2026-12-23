@@ -3,6 +3,7 @@ session_start();
 include("./../controllers/aclcontroller.php");
 proteger('categorias','crear');
 include("./../data/conexion.php");
+require_once(__DIR__ . "/../views/helpers/cachehelper.php");
 require_once("./../views/helpers/activity_log.php");
 require_once("./../views/helpers/iconos_categorias.php");
 header('Content-Type: application/json');

@@ -1,4 +1,7 @@
 <?php
+$pageTitle = "Únete al equipo";
+$pageDescription = "Vacantes abiertas en CatInk: edición, redacción y más.";
+$canonical = "https://www.catink.com.mx/solicitud";
 include_once(__DIR__ . "/../layout/header.php");
 include_once(__DIR__ . "/../data/conexion.php");
 

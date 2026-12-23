@@ -1,4 +1,7 @@
 <?php
+$pageTitle = "Política de Cookies";
+$pageDescription = "Qué cookies usa CatInk, para qué sirven y cómo cambiar tus preferencias.";
+$canonical = "https://www.catink.com.mx/aviso-cookies";
 include_once(__DIR__ . "/../layout/header.php");
 include_once(__DIR__ . "/../data/conexion.php");
 

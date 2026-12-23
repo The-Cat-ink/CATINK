@@ -5,6 +5,7 @@ if(session_status() === PHP_SESSION_NONE){
 require_once(__DIR__ . "/../data/conexion.php");
 
 // Auto-migración defensiva: asegurar columna meta_json en la tabla paginas de la BD
+if (!defined('ESQUEMA_PENDIENTE') || ESQUEMA_PENDIENTE) {
 $checkMetaCol = @$con->query("SHOW COLUMNS FROM paginas LIKE 'meta_json'");
 if ($checkMetaCol && $checkMetaCol->num_rows === 0) {
     @$con->query("ALTER TABLE paginas ADD meta_json JSON DEFAULT NULL");
@@ -24,6 +25,7 @@ if ($checkVisibleCol && $checkVisibleCol->num_rows === 0) {
 $checkIconoImgCol = @$con->query("SHOW COLUMNS FROM categorias LIKE 'icono_img'");
 if ($checkIconoImgCol && $checkIconoImgCol->num_rows === 0) {
     @$con->query("ALTER TABLE categorias ADD icono_img VARCHAR(255) NULL DEFAULT NULL AFTER icono");
+}
 }
 
 require_once(__DIR__ . "/../views/helpers/urlhelper.php");
@@ -168,6 +170,13 @@ $menuJson = [
   <meta name="twitter:description" content="<?= htmlspecialchars($pageDescription ?? 'Noticias de anime y manga') ?>">
   <meta name="twitter:image" content="<?= $ogImage ?? 'https://www.catink.com.mx/img/catink-og.png' ?>">
   <meta name="google-adsense-account" content="ca-pub-8588111729852920">
+  <!-- Google AdSense: fijo en el head. Sin consentimiento, anuncios no personalizados -->
+  <script>
+    if (document.cookie.indexOf("cookies_decision=aceptadas") === -1) {
+        (window.adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = 1;
+    }
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8588111729852920" crossorigin="anonymous"></script>
   <!-- Canonical -->
   <link rel="canonical" href="<?= $canonical ?? 'https://www.catink.com.mx/' ?>">
   <!-- Manifest PWA -->
@@ -208,13 +217,6 @@ $menuJson = [
             igScript.async = true;
             igScript.src = "https://www.instagram.com/embed.js";
             document.head.appendChild(igScript);
-
-            // Google AdSense
-            var adsScript = document.createElement('script');
-            adsScript.async = true;
-            adsScript.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8588111729852920";
-            adsScript.crossOrigin = "anonymous";
-            document.head.appendChild(adsScript);
         }, 3500); // 3.5s delay to ensure TTI is hit for PageSpeed
     });
   </script>

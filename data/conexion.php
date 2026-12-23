@@ -6,9 +6,23 @@
     $pass   = env('DB_PASS', '');
     $dbname = env('DB_NAME', 'u780114275_cat_ink');
     //sentencia de coneccion
-    $con=new mysqli($server,$user,$pass,$dbname);
-    if($con->connect_error){
-        die("la coneccion fallo: ".$con->connect_error);
+    // Si el servidor está saturado se reintenta un momento; si no se puede, se
+    // responde 503 (temporal) para que Google vuelva después.
+    $con = null;
+    for ($intento = 0; $intento < 7; $intento++) {
+        try {
+            $con = new mysqli($server,$user,$pass,$dbname);
+            if (!$con->connect_error) break;
+        } catch (\Throwable $e) {
+            error_log('CATINK DB: ' . $e->getMessage());
+        }
+        $con = null;
+        usleep(min(1200000, 150000 * (2 ** $intento)) + random_int(0, 250000));
+    }
+    if(!$con){
+        http_response_code(503);
+        header('Retry-After: 60');
+        die("Sitio ocupado por un momento. Intenta de nuevo en un minuto.");
     }
     mysqli_set_charset($con, "utf8mb4");
     // Alinea la zona horaria de MySQL con la de PHP: NOW() debe coincidir con las
@@ -33,6 +47,22 @@
         }
     }
 
+    // Las revisiones de estructura (SHOW/ALTER/CREATE TABLE) corren una vez al día
+    // o cuando cambia este archivo, no en cada visita: ejecutarlas en todas las
+    // páginas a la vez saturaba la base de datos y daba errores 500.
+    if (!defined('ESQUEMA_PENDIENTE')) {
+        $marcaEsquema = __DIR__ . '/cache/esquema.ok';
+        $mtimeEsquema = @filemtime($marcaEsquema);
+        define('ESQUEMA_PENDIENTE', $mtimeEsquema === false
+            || $mtimeEsquema < filemtime(__FILE__)
+            || (time() - $mtimeEsquema) > 86400);
+        if (ESQUEMA_PENDIENTE) {
+            if (!is_dir(__DIR__ . '/cache')) @mkdir(__DIR__ . '/cache', 0755, true);
+            @touch($marcaEsquema);
+        }
+    }
+    if (ESQUEMA_PENDIENTE) {
+    try {
     asegurarColumna($con, 'recomendados', 'url', 'VARCHAR(500) NULL AFTER imagen');
     asegurarColumna($con, 'esperamos', 'url', 'VARCHAR(500) NULL AFTER imagen');
     asegurarColumna($con, 'correos_publicitarios', 'badge', "VARCHAR(100) NULL DEFAULT 'Anuncio / Promoción' AFTER titulo");
@@ -103,4 +133,8 @@
         `usado` TINYINT(1) NOT NULL DEFAULT 0,
         `creado` DATETIME DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+    } catch (\Throwable $e) {
+        error_log('CATINK esquema: ' . $e->getMessage());
+    }
+    }
 ?>
