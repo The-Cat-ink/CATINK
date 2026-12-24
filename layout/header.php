@@ -155,14 +155,19 @@ $menuJson = [
   <!-- Google Tag Manager movido abajo para diferir carga -->
   <title><?= isset($pageTitle)? htmlspecialchars($pageTitle) . " - CatInk" : "CatInk | Noticias de Anime, Manga y Más" ?></title>
   <meta name="description" content="<?= isset($pageDescription)? htmlspecialchars($pageDescription) : "Cat Ink: sitio especializado en anime, manga y series. Noticias, avances, reseñas y contenido actualizado para fans del entretenimiento." ?>">
+  <!-- Permite a Google mostrar las imágenes en grande (requisito de Discover) -->
+  <meta name="robots" content="max-image-preview:large">
   <!-- Open Graph -->
+  <meta property="og:site_name" content="CatInk">
   <meta property="og:title" content="<?= isset($pageTitle) ? htmlspecialchars($pageTitle) : 'CatInk | Noticias de Anime, Manga y Series' ?>">
   <meta property="og:description" content="<?= isset($pageDescription) ? htmlspecialchars($pageDescription) : 'Noticias, avances y reseñas del mundo del anime y manga.' ?>">
   <meta property="og:url" content="<?= $canonical ?? 'https://www.catink.com.mx/' ?>">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="<?= $ogType ?? 'website' ?>">
   <meta property="og:image" content="<?= $ogImage ?? 'https://www.catink.com.mx/img/catink-og.png' ?>">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+<?php if (!isset($ogImage) || isset($ogImageAncho)): ?>
+  <meta property="og:image:width" content="<?= $ogImageAncho ?? 1200 ?>">
+  <meta property="og:image:height" content="<?= $ogImageAlto ?? 630 ?>">
+<?php endif; ?>
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@The_Catink">
@@ -190,6 +195,10 @@ $menuJson = [
   <script type="application/ld+json">
     <?= json_encode($menuJson, JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT) ?>
   </script>
+<?php if (!empty($articuloJson)): ?>
+  <!-- JSON-LD: Artículo -->
+  <script type="application/ld+json"><?= json_encode($articuloJson, JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
+<?php endif; ?>
   <!-- Preloads de Rendimiento -->
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" as="style">
   <link rel="preload" href="<?= basePath() ?>/CSS/styles.css?v=<?= filemtime(__DIR__ . '/../CSS/styles.css') ?>" as="style">
