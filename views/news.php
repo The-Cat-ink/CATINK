@@ -93,7 +93,18 @@ $pageTitle = $noticia['titulo'];
 $pageDescription = $noticia['descripcion'];
 $domain = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'];
 $canonical = siteUrl() . newsUrlFromRow($noticia);
-$ogImage = $domain . imageUrl($noticia['crop1'] ?? $noticia['crop2'] ?? $noticia['crop3'] ?? 'img/catink-og.png');
+require_once("./helpers/discoverhelper.php");
+$imagenesNota = imagenesDiscover($noticia);
+if ($imagenesNota) {
+    $ogImage = $imagenesNota[0]['url'];
+    $ogImageAncho = $imagenesNota[0]['ancho'];
+    $ogImageAlto = $imagenesNota[0]['alto'];
+}
+$ogType = 'article';
+$stmtEditada = $con->prepare("SELECT MAX(fecha_edicion) AS f FROM historial_ediciones_noticias WHERE noticia_id = ?");
+$stmtEditada->bind_param("i", $noticia['id']);
+$stmtEditada->execute();
+$articuloJson = articuloJsonLd($noticia, $imagenesNota, $canonical, $stmtEditada->get_result()->fetch_assoc()['f'] ?? null);
 
 include("./../layout/header.php");
 include("./helpers/videoEmbed.php");
