@@ -6834,3 +6834,33 @@ body, .nav-link, .btn, .card, .site-main {
   background: linear-gradient(90deg, transparent, var(--border, rgba(255, 255, 255, 0.1)), transparent);
   margin: 20px 0;
 }
+
+/* Enlaces entre notas */
+.nota-relacionadas {
+  margin: 24px 0;
+  padding: 14px 18px;
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface-muted-strong);
+}
+.nota-relacionadas strong { display: block; margin-bottom: 6px; }
+.nota-relacionadas ul { margin: 0; padding-left: 18px; }
+.nota-relacionadas li { margin: 6px 0; line-height: 1.45; }
+.nota-relacionadas a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.nota-relacionadas a:hover { text-decoration: underline; }
+.nota-nav { display: flex; gap: 14px; margin: 28px 0 10px; }
+.nota-nav a {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-muted);
+  color: var(--text);
+  text-decoration: none;
+}
+.nota-nav a:hover { border-color: var(--accent); }
+.nota-nav small { display: block; margin-bottom: 4px; color: var(--accent); font-weight: 700; }
+.nota-nav span { font-weight: 600; line-height: 1.4; }
+.nota-nav-siguiente { text-align: right; }
+@media (max-width: 600px) { .nota-nav { flex-direction: column; } }
