@@ -80,6 +80,13 @@ if (!$noticia && isset($_GET['slug'])) {
     }
 }
 
+require_once("./helpers/enlaceshelper.php");
+// Si el título cambió, el enlace viejo lleva a la nota correcta
+if (!$noticia && isset($_GET['slug']) && ($urlActual = buscarSlugAnterior($con, (string)$_GET['slug']))) {
+    header('Location: ' . $urlActual, true, 301);
+    exit;
+}
+
 if (!$noticia) {
     // 404 real: antes respondía 200 y Google lo tomaba como página vacía
     http_response_code(404);
@@ -541,6 +548,8 @@ $lastEdit = $stmtLastEdit->get_result()->fetch_assoc();
                 $contenido=$noticia['contenido'];
                 $contenido=procesarEmbedsSociales($contenido) ?? $contenido;
                 $contenido=bloquearEmbeds($contenido) ?? $contenido;
+                $mapaEnlaces = obtenerMapaEnlaces($con);
+                $contenido=insertarRelacionadas($contenido, $mapaEnlaces, (int)$id);
                 // Anuncio a la mitad del contenido: se inserta tras el párrafo
                 // central (dividiendo por </p> para no romper etiquetas).
                 if (!empty($pubMedio)) {
@@ -565,6 +574,8 @@ $lastEdit = $stmtLastEdit->get_result()->fetch_assoc();
               ?>
             </div>
 
+            <?= navegacionNotas($mapaEnlaces, (int)$id) ?>
+
             <!-- Botón para volver al inicio de la nota -->
             <div class="back-to-top-container" style="text-align: center; margin: 30px 0 10px;">
                 <button onclick="scrollToNoticiaTop()" class="back-to-top-btn">
@@ -574,19 +585,19 @@ $lastEdit = $stmtLastEdit->get_result()->fetch_assoc();
             <hr>
             <h2 align="center"><i class="bi bi-share-fill"></i> Compartir</h2>
             <div class="share-bar">
-                <a href="https://www.facebook.com/sharer/sharer.php?u=<?= urlencode("https://www.catink.com.mx/".newsUrl($noticia['slug'])) ?>" target="_blank" class="share-btn facebook">
+                <a href="https://www.facebook.com/sharer/sharer.php?u=<?= urlencode($canonical) ?>" target="_blank" class="share-btn facebook">
                     <i class="bi bi-facebook"></i>
                 </a>
                 <!--<a href="#" onclick="copyLink()" class="share-btn instagram">
                     <i class="bi bi-instagram"></i>
                 </a>-->
-                <a href="https://wa.me/?text=<?= urlencode("https://www.catink.com.mx/".newsUrl($noticia['slug'])) ?>" target="_blank" class="share-btn whatsapp">
+                <a href="https://wa.me/?text=<?= urlencode($canonical) ?>" target="_blank" class="share-btn whatsapp">
                     <i class="bi bi-whatsapp"></i>
                 </a>
-                <a href="https://twitter.com/intent/tweet?text=<?= urlencode("https://www.catink.com.mx/".newsUrl($noticia['slug'])) ?>" target="_blank" class="share-btn twitter">
+                <a href="https://twitter.com/intent/tweet?text=<?= urlencode($canonical) ?>" target="_blank" class="share-btn twitter">
                     <i class="bi bi-twitter-x"></i>
                 </a>
-                <!--<a href="https://www.linkedin.com/sharing/share-offsite/?url=<?= urlencode("https://www.catink.com.mx/".newsUrl($noticia['slug'])) ?>" target="_blank" class="share-btn linkedin">
+                <!--<a href="https://www.linkedin.com/sharing/share-offsite/?url=<?= urlencode($canonical) ?>" target="_blank" class="share-btn linkedin">
                     <i class="bi bi-linkedin"></i>
                 </a>-->
                 <a href="#" onclick="shareMessenger()" class="share-btn messenger">
